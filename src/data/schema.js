@@ -90,11 +90,13 @@ export const MACHINES = {
       description:
         "Enrola as porções de massa usando dois tapetes que giram em direções opostas. A diferença de velocidade entre os tapetes faz o enrolamento. As alavancas são os manípulos físicos da máquina que ajustam a firmeza do rolo, a altura de queda e a posição do produto na saída — os valores de referência ficam salvos por receita.",
     },
-    { id: "rolo_pressao1", label: "Rolo de pressão 1" },
-    { id: "esteira6", label: "Esteira de Transporte 6" },
-    { id: "esteira5", label: "Esteira de Transporte 5" },
-    { id: "esteira4", label: "Esteira de Transporte 4" },
     { id: "esteira3", label: "Esteira de Transporte 3" },
+    { id: "rolo_pressao1", label: "Rolo de pressão 1" },
+    { id: "esteira4", label: "Esteira de Transporte 4" },
+     { id: "esteira5", label: "Esteira de Transporte 5" },
+    { id: "esteira6", label: "Esteira de Transporte 6" },
+    
+    
   ],
 };
 
