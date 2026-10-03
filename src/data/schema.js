@@ -19,6 +19,7 @@ export const PRODUCTS = [
     variants: [
       { id: "pao_frances_75g", label: "75g" },
       { id: "pao_frances_90g", label: "90g" },
+      { id: "pao_frances_Mini", label: "Mini" },
     ],
   },
   {
