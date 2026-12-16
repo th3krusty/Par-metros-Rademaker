@@ -16,7 +16,7 @@ export default function ProductSelect() {
 
   if (expanded) {
     return (
-      <div className="select-screen">
+      <div className="select-screen select-screen--photo">
         <button className="back-link" onClick={() => setExpanded(null)}>
           ← Voltar
         </button>
@@ -38,7 +38,7 @@ export default function ProductSelect() {
   }
 
   return (
-    <div className="select-screen">
+    <div className="select-screen select-screen--photo">
       <h1 className="select-title">Painel de Parâmetros RADEMAKER</h1>
       <p className="select-subtitle">Selecione o produto</p>
       <div className="product-grid">
@@ -47,12 +47,12 @@ export default function ProductSelect() {
             {p.label}
           </button>
         ))}
-        <div className="creditos">
-          <a href="/admin" className="creditos-link">
-            <h9>Administrado por:</h9>
-          </a>
-          <p>Diego S. Batista</p>
-        </div>
+      </div>
+      <div className="creditos">
+        <a href="/admin" className="creditos-link">
+          Administrado por:
+        </a>
+        <p>Diego S. Batista</p>
       </div>
     </div>
   );
