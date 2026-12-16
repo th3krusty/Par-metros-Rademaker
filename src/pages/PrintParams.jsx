@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { SECTIONS, MACHINES, FIELD_TYPES, getAllProductVariants } from "../data/schema";
 import { fetchParameters } from "../lib/parameters";
 import { fetchAllMachineFields } from "../lib/machineFields";
+
+// Altura útil para uma folha A4, com folga para as margens do navegador.
+const MAX_SHEET_HEIGHT = (265 * 96) / 25.4; // 265 mm em px
 
 const isEmpty = (v) => v === "" || v === undefined || v === null;
 
@@ -26,6 +29,7 @@ export default function PrintParams() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
+  const sheetRef = useRef(null);
 
   const product = getAllProductVariants().find((p) => p.productKey === productKey);
 
@@ -44,6 +48,18 @@ export default function PrintParams() {
       active = false;
     };
   }, [productKey]);
+
+  // Se o conteúdo passar de uma folha, reduz a escala até caber.
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const fit = () => {
+      sheet.style.zoom = 1;
+      sheet.style.zoom = Math.min(1, MAX_SHEET_HEIGHT / sheet.offsetHeight);
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+  }, [data]);
 
   // O navegador usa o título da página como nome sugerido do PDF.
   useEffect(() => {
@@ -70,7 +86,7 @@ export default function PrintParams() {
       ) : !data ? (
         <p className="empty-state">Carregando parâmetros…</p>
       ) : (
-        <div className="print-sheet">
+        <div className="print-sheet" ref={sheetRef}>
           <header className="print-header">
             <div>
               <p className="print-kicker">Parâmetros RADEMAKER</p>
