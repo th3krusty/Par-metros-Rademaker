@@ -684,3 +684,67 @@ button { font-family: inherit; cursor: pointer; }
   max-width: 110px;
   line-height: 1.25;
 }
+
+/* ---------- Impressão de parâmetros por produto ---------- */
+.overview-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.overview-title-row .overview-title { margin: 0; }
+.print-button {
+  align-self: flex-start;
+  background: var(--amber);
+  color: #201705;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.print-button:disabled { opacity: 0.6; }
+
+.print-screen { width: 100%; max-width: 900px; margin: 0 auto; padding: 28px 16px 60px; }
+.print-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.print-toolbar .back-link { margin: 0; align-self: center; }
+
+/* A folha é sempre clara, como sai no papel. */
+.print-sheet { background: #fff; color: #111; padding: 24px; border-radius: 6px; }
+.print-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  border-bottom: 2px solid #111;
+  padding-bottom: 8px;
+}
+.print-header h1 { margin: 0; font-size: 1.5rem; }
+.print-kicker, .print-date { margin: 0; font-size: 0.8rem; color: #444; }
+.print-section h2 { font-size: 1rem; margin: 16px 0 8px; break-after: avoid; }
+.print-machines { columns: 2 300px; column-gap: 14px; }
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  font-size: 0.78rem;
+  break-inside: avoid;
+}
+.print-table th, .print-table td { border: 1px solid #999; padding: 3px 6px; text-align: left; }
+.print-table th { background: #e4e4e4; }
+.print-value { font-family: var(--font-mono); font-weight: 700; text-align: right !important; white-space: pre-wrap; }
+
+@page { size: A4; margin: 10mm; }
+
+@media print {
+  html, body, #root { height: auto; }
+  body { background: #fff; }
+  .app-shell { min-height: 0; display: block; }
+  .print-toolbar { display: none; }
+  .print-screen { max-width: none; padding: 0; }
+  .print-sheet { padding: 0; border-radius: 0; }
+  .print-machines { columns: 2; }
+  .print-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

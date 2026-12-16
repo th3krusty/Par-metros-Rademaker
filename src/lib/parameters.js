@@ -3,7 +3,7 @@ import { supabase } from "./supabaseClient";
 // Busca todos os parâmetros salvos de um produto. Retorna um objeto
 // { "machineId.fieldKey": valor }. Campos sem valor salvo ainda
 // simplesmente não aparecem no objeto — quem lê trata isso como vazio.
-export async function fetchParameters(productKey) {
+export async function fetchParameters(productKey, { throwOnError = false } = {}) {
   const { data, error } = await supabase
     .from("parametros")
     .select("machine_id, field_key, value")
@@ -11,6 +11,7 @@ export async function fetchParameters(productKey) {
 
   if (error) {
     console.error("Erro ao buscar parâmetros:", error);
+    if (throwOnError) throw error;
     return {};
   }
 

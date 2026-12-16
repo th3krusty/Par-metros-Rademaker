@@ -32,7 +32,12 @@ export default function LineOverview() {
         <button className="back-link" onClick={() => navigate("/")}>
           ← Trocar produto
         </button>
-        <h1 className="overview-title">{product?.label ?? productKey}</h1>
+        <div className="overview-title-row">
+          <h1 className="overview-title">{product?.label ?? productKey}</h1>
+          <button className="print-button" onClick={() => navigate(`/produto/${productKey}/imprimir`)}>
+            Imprimir parâmetros
+          </button>
+        </div>
       </header>
 
       <nav className="section-tabs">

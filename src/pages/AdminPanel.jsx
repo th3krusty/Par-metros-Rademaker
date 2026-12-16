@@ -125,6 +125,10 @@ export default function AdminPanel() {
         </label>
       </div>
 
+      <button className="print-button" onClick={() => navigate(`/produto/${productKey}/imprimir`)}>
+        Imprimir parâmetros deste produto
+      </button>
+
       {machine.description && <p className="machine-description">{machine.description}</p>}
 
       <IconUploader machineId={machine.id} currentIcon={icon} onChanged={refresh} />

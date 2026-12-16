@@ -1,0 +1,118 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { SECTIONS, MACHINES, FIELD_TYPES, getAllProductVariants } from "../data/schema";
+import { fetchParameters } from "../lib/parameters";
+import { fetchAllMachineFields } from "../lib/machineFields";
+
+const isEmpty = (v) => v === "" || v === undefined || v === null;
+
+// Mesma regra de exibição da tela do operador (ParamField), em texto.
+function formatValue(field, value) {
+  if (field.type === FIELD_TYPES.LEVER_GROUP || (field.type === FIELD_TYPES.MANIPULO && field.count > 1)) {
+    return Array.from({ length: field.count ?? 1 }, (_, i) => {
+      const v = value?.[i];
+      return `${i + 1}:\u00a0${isEmpty(v) ? "—" : v}`;
+    }).join("   ");
+  }
+  if (field.type === FIELD_TYPES.TOGGLE) return value || field.options?.[0] || "—";
+
+  const single = Array.isArray(value) ? value[0] : value;
+  if (isEmpty(single)) return "—";
+  return field.unit ? `${single} ${field.unit}` : String(single);
+}
+
+export default function PrintParams() {
+  const { productKey } = useParams();
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(false);
+
+  const product = getAllProductVariants().find((p) => p.productKey === productKey);
+
+  useEffect(() => {
+    let active = true;
+    setData(null);
+    setError(false);
+    Promise.all([fetchParameters(productKey, { throwOnError: true }), fetchAllMachineFields()])
+      .then(([values, fields]) => {
+        if (active) setData({ values, fields, date: new Date() });
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [productKey]);
+
+  // O navegador usa o título da página como nome sugerido do PDF.
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `Parâmetros - ${product?.label ?? productKey}`;
+    return () => {
+      document.title = previous;
+    };
+  }, [product, productKey]);
+
+  return (
+    <div className="print-screen">
+      <div className="print-toolbar">
+        <button className="back-link" onClick={() => navigate(-1)}>
+          ← Voltar
+        </button>
+        <button className="print-button" onClick={() => window.print()} disabled={!data}>
+          Imprimir / Salvar PDF
+        </button>
+      </div>
+
+      {error ? (
+        <p className="empty-state">Não foi possível carregar os parâmetros. Verifique a conexão e recarregue.</p>
+      ) : !data ? (
+        <p className="empty-state">Carregando parâmetros…</p>
+      ) : (
+        <div className="print-sheet">
+          <header className="print-header">
+            <div>
+              <p className="print-kicker">Parâmetros RADEMAKER</p>
+              <h1>{product?.label ?? productKey}</h1>
+            </div>
+            <p className="print-date">
+              Emitido em {data.date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+            </p>
+          </header>
+
+          {SECTIONS.map((section) => {
+            const machines = MACHINES[section.id].filter((m) => data.fields[m.id]?.length);
+            if (!machines.length) return null;
+            return (
+              <section key={section.id} className="print-section">
+                <h2>{section.label}</h2>
+                <div className="print-machines">
+                  {machines.map((machine) => (
+                    <table key={machine.id} className="print-table">
+                      <thead>
+                        <tr>
+                          <th colSpan={2}>{machine.label}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.fields[machine.id].map((field) => (
+                          <tr key={field.key}>
+                            <td>{field.label}</td>
+                            <td className="print-value">
+                              {formatValue(field, data.values[`${machine.id}.${field.key}`])}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

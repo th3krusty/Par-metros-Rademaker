@@ -14,7 +14,29 @@ export async function fetchMachineFields(machineId) {
     return [];
   }
 
-  return data.map((row) => ({
+  return data.map(toField);
+}
+
+// Busca os campos de todas as máquinas de uma vez (folha de impressão).
+// Retorna { machineId: [campos] }.
+export async function fetchAllMachineFields() {
+  const { data, error } = await supabase
+    .from("machine_fields")
+    .select("*")
+    .order("order_index", { ascending: true });
+
+  if (error) {
+    console.error("Erro ao buscar campos das máquinas:", error);
+    throw error;
+  }
+
+  const map = {};
+  for (const row of data) (map[row.machine_id] ??= []).push(toField(row));
+  return map;
+}
+
+function toField(row) {
+  return {
     key: row.field_key,
     label: row.label,
     type: row.type,
@@ -23,7 +45,7 @@ export async function fetchMachineFields(machineId) {
     options: row.options?.count !== undefined ? undefined : row.options,
     count: row.options?.count,
     orderIndex: row.order_index,
-  }));
+  };
 }
 
 // Cria um novo campo para uma máquina.
