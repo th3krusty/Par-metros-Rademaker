@@ -97,13 +97,7 @@ button { font-family: inherit; cursor: pointer; }
 .product-button:active { transform: scale(0.98); }
 
 /* ---------- Menu com foto de fundo ---------- */
-.select-screen--photo {
-  color: #fff;
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(8, 11, 16, 0.5), transparent 100%),
-    linear-gradient(rgba(8, 11, 16, 0.35), rgba(8, 11, 16, 0.35)),
-    url("./assets/production.webp") center 25% / cover no-repeat;
-}
+.select-screen--photo { color: #fff; }
 .select-screen--photo .select-title,
 .select-screen--photo .select-subtitle,
 .select-screen--photo .back-link,
@@ -786,4 +780,41 @@ button { font-family: inherit; cursor: pointer; }
   .print-screen { max-width: none; padding: 0; overflow: visible; }
   .print-sheet { padding: 0; border-radius: 0; }
   .print-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------- Foto de fundo em todo o site ---------- */
+body::before,
+body::after,
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+/* cópia desfocada: preenche as laterais em telas muito largas */
+body::before {
+  z-index: -3;
+  inset: -30px;
+  background: url("./assets/production.webp") center / cover no-repeat;
+  filter: blur(22px) brightness(0.7);
+}
+/* foto nítida, afastada: no máximo a largura que mostra bem a linha */
+body::after {
+  z-index: -2;
+  background: url("./assets/production.webp") center 33% / min(100vw, 178vh) auto no-repeat;
+}
+@media (max-aspect-ratio: 1/1) {
+  body::after { background-size: cover; }
+}
+/* escurecimento: leve no menu, mais forte nas telas com dados */
+.app-shell::before { z-index: -1; background: rgba(8, 11, 16, 0.72); }
+.app-shell:has(.select-screen--photo)::before {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(8, 11, 16, 0.5), transparent 100%),
+    rgba(8, 11, 16, 0.35);
+}
+.overview-screen, .machine-screen, .admin-screen, .admin-login-screen { --text-dim: #d3d9e0; }
+
+@media print {
+  body::before, body::after, .app-shell::before { display: none; }
 }
