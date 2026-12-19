@@ -97,4 +97,11 @@ export async function deleteMachineField(machineId, fieldKey) {
     console.error("Erro ao excluir campo:", error);
     throw error;
   }
+
+  // Remove também a marcação de "específico" desse campo em todos os produtos.
+  await supabase
+    .from("product_specific_fields")
+    .delete()
+    .eq("machine_id", machineId)
+    .eq("field_key", fieldKey);
 }

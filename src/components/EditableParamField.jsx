@@ -3,9 +3,17 @@ import ManipuloDial from "./ManipuloDial";
 
 // Campo de parâmetro editável (tela de admin). Chama onChange(newValue)
 // a cada edição; quem chama decide quando persistir (ao sair do campo).
-export default function EditableParamField({ field, value, onChange, onBlur, saving }) {
+export default function EditableParamField({
+  field,
+  value,
+  onChange,
+  onBlur,
+  saving,
+  isSpecific = false,
+  onToggleSpecific,
+}) {
   return (
-    <div className="param-field param-field--editable">
+    <div className={`param-field param-field--editable ${isSpecific ? "param-field--specific" : ""}`}>
       <div className="param-field-label">
         {field.label}
         {field.description && <span className="admin-hint" title={field.description}>ⓘ</span>}
@@ -98,6 +106,13 @@ export default function EditableParamField({ field, value, onChange, onBlur, sav
         </div>
       )}
       {saving && <span className="saving-indicator">salvando…</span>}
+
+      {onToggleSpecific && (
+        <label className="specific-check" title="Aparece para o operador no modo “Parâmetros específicos”">
+          <input type="checkbox" checked={isSpecific} onChange={(e) => onToggleSpecific(e.target.checked)} />
+          Específico deste produto
+        </label>
+      )}
     </div>
   );
 }

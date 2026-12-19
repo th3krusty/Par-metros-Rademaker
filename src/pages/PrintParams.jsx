@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { SECTIONS, MACHINES, FIELD_TYPES, getAllProductVariants } from "../data/schema";
 import { fetchParameters } from "../lib/parameters";
 import { fetchAllMachineFields } from "../lib/machineFields";
+import { fetchSpecificFields, parseModo } from "../lib/specificFields";
 
 // Altura útil para uma folha A4, com folga para as margens do navegador.
 const MAX_SHEET_HEIGHT = (265 * 96) / 25.4; // 265 mm em px
@@ -27,6 +28,8 @@ function formatValue(field, value) {
 export default function PrintParams() {
   const { productKey } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const onlySpecific = parseModo(searchParams) === "especificos";
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const sheetRef = useRef(null);
@@ -37,9 +40,21 @@ export default function PrintParams() {
     let active = true;
     setData(null);
     setError(false);
-    Promise.all([fetchParameters(productKey, { throwOnError: true }), fetchAllMachineFields()])
-      .then(([values, fields]) => {
-        if (active) setData({ values, fields, date: new Date() });
+    Promise.all([
+      fetchParameters(productKey, { throwOnError: true }),
+      fetchAllMachineFields(),
+      onlySpecific ? fetchSpecificFields(productKey) : Promise.resolve(null),
+    ])
+      .then(([values, allFields, specific]) => {
+        if (!active) return;
+        let fields = allFields;
+        if (specific) {
+          fields = {};
+          for (const [machineId, list] of Object.entries(allFields)) {
+            fields[machineId] = list.filter((f) => specific.has(`${machineId}.${f.key}`));
+          }
+        }
+        setData({ values, fields, date: new Date() });
       })
       .catch(() => {
         if (active) setError(true);
@@ -47,7 +62,7 @@ export default function PrintParams() {
     return () => {
       active = false;
     };
-  }, [productKey]);
+  }, [productKey, onlySpecific]);
 
   // Se o conteúdo passar de uma folha, reduz a escala até caber.
   useLayoutEffect(() => {
@@ -64,11 +79,11 @@ export default function PrintParams() {
   // O navegador usa o título da página como nome sugerido do PDF.
   useEffect(() => {
     const previous = document.title;
-    document.title = `Parâmetros - ${product?.label ?? productKey}`;
+    document.title = `Parâmetros${onlySpecific ? " específicos" : ""} - ${product?.label ?? productKey}`;
     return () => {
       document.title = previous;
     };
-  }, [product, productKey]);
+  }, [product, productKey, onlySpecific]);
 
   return (
     <div className="print-screen">
@@ -90,7 +105,7 @@ export default function PrintParams() {
           <header className="print-header">
             <div>
               <p className="print-kicker">Parâmetros RADEMAKER</p>
-              <h1>{product?.label ?? productKey}</h1>
+              <h1>{product?.label ?? productKey}{onlySpecific ? " — específicos" : ""}</h1>
             </div>
             <p className="print-date">
               Emitido em {data.date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}

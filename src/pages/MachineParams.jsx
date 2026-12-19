@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { MACHINES, getAllProductVariants } from "../data/schema";
 import { fetchParameters } from "../lib/parameters";
 import { fetchMachineFields } from "../lib/machineFields";
+import { fetchSpecificFields, parseModo } from "../lib/specificFields";
 import ParamField from "../components/ParamField";
 
 export default function MachineParams() {
   const { productKey, sectionId, machineId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const modo = parseModo(searchParams);
+  const onlySpecific = modo === "especificos";
+  const [specific, setSpecific] = useState(null);
   const [values, setValues] = useState({});
   const [fields, setFields] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,19 +23,27 @@ export default function MachineParams() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.all([fetchParameters(productKey), fetchMachineFields(machineId)]).then(
-      ([v, f]) => {
-        if (active) {
-          setValues(v);
-          setFields(f);
-          setLoading(false);
-        }
+    Promise.all([
+      fetchParameters(productKey),
+      fetchMachineFields(machineId),
+      onlySpecific ? fetchSpecificFields(productKey) : Promise.resolve(null),
+    ]).then(([v, f, spec]) => {
+      if (active) {
+        setValues(v);
+        setFields(f);
+        setSpecific(spec);
+        setLoading(false);
       }
-    );
+    });
     return () => {
       active = false;
     };
-  }, [productKey, machineId]);
+  }, [productKey, machineId, onlySpecific]);
+
+  // No modo específicos, só os campos marcados pelo admin para este produto.
+  const visibleFields = onlySpecific
+    ? fields.filter((f) => specific?.has(`${machineId}.${f.key}`))
+    : fields;
 
   if (!machine) {
     return <p className="empty-state">Máquina não encontrada.</p>;
@@ -38,13 +51,15 @@ export default function MachineParams() {
 
   return (
     <div className="machine-screen">
-      <button className="back-link" onClick={() => navigate(`/produto/${productKey}?linha=${sectionId}`)}>
+      <button className="back-link" onClick={() => navigate(`/produto/${productKey}/linhas?modo=${modo}&linha=${sectionId}`)}>
         ← Voltar ao diagrama
       </button>
 
       <h1 className="machine-title">{machine.label}</h1>
       <p className="machine-subtitle">
         {product?.label} · {sectionId === "linha1" ? "Linha 1" : sectionId === "linha2" ? "Linha 2" : "Linha 3"}
+        {" · "}
+        {onlySpecific ? "Parâmetros específicos" : "Todos os parâmetros"}
       </p>
 
       {machine.description && <p className="machine-description">{machine.description}</p>}
@@ -56,9 +71,13 @@ export default function MachineParams() {
         <p className="empty-state">
           Nenhum campo cadastrado ainda para essa máquina. Adicione pela área de administrador.
         </p>
+      ) : visibleFields.length === 0 ? (
+        <p className="empty-state">
+          Nenhum parâmetro específico definido para este produto nessa máquina.
+        </p>
       ) : (
         <div className="param-grid">
-          {fields.map((field) => (
+          {visibleFields.map((field) => (
             <ParamField key={field.key} field={field} value={values[`${machine.id}.${field.key}`]} />
           ))}
         </div>
