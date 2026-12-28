@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { SECTIONS, MACHINES, FIELD_TYPES, getAllProductVariants } from "../data/schema";
 import { fetchParameters } from "../lib/parameters";
+import { TirasImpressao } from "../components/TirasEspalhador";
 import { fetchAllMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
 
@@ -142,6 +143,8 @@ export default function PrintParams() {
               </section>
             );
           })}
+
+          <TirasImpressao values={data.values} />
         </div>
       )}
     </div>

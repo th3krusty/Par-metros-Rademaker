@@ -903,8 +903,8 @@ body::after {
 .tiras-label { fill: var(--text-dim); font-size: 14px; font-weight: 700; text-anchor: end; }
 .tiras-rolo { fill: #8d949c; }
 .tira { cursor: pointer; }
-.tira path { fill: none; stroke: #2aa7e0; stroke-width: 2.5; }
-.tira.sel path { stroke: var(--amber); stroke-width: 4; }
+.tira line { fill: none; stroke: #2aa7e0; stroke-width: 2.5; }
+.tira.sel line { stroke: var(--amber); stroke-width: 4; }
 .cav { cursor: pointer; }
 .cav circle { fill: #2b3138; stroke: #cfd5db; stroke-width: 1; }
 .cav text { fill: var(--text-dim); font-size: 10px; text-anchor: middle; }
@@ -914,3 +914,19 @@ body::after {
 .tiras-lista { margin-top: 16px !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; font-family: var(--font-mono); font-size: 14px; }
 .tiras-lista li { padding: 6px 8px; text-align: center; background: var(--panel-raised); border: 1px solid var(--border); border-radius: 8px; }
 .cav.cheia text { fill: var(--text); font-weight: 700; }
+
+/* Tiras na folha de impressão: azul na tela, preto no papel */
+.print-tiras { break-inside: avoid; color: #000; }
+.print-tiras .tiras-label, .print-tiras .cav text { fill: #000; }
+.print-tiras .cav text { font-size: 12px; }
+.print-tiras .cav.cheia text { font-size: 13px; font-weight: 900; }
+.print-tiras .tiras-rolo { fill: #fff; stroke: #000; }
+.print-tiras .cav circle { fill: #fff; stroke: #000; }
+.print-tiras .cav.cheia circle { fill: #2aa7e0; }
+.print-tiras .tira line { stroke-width: 4; }
+.print-tiras p { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 0; font-size: 12px; }
+
+@media print {
+  .print-tiras .tira line { stroke: #000; }
+  .print-tiras .cav.cheia circle { fill: #000; }
+}
