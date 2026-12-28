@@ -892,3 +892,27 @@ body::after {
 }
 .param-field--specific .specific-check { color: var(--amber); font-weight: 600; }
 .specific-check input { width: 18px; height: 18px; accent-color: var(--amber); }
+
+/* Posição das tiras (Espalhar conveyor 1) */
+.tiras { margin: 24px 0; max-width: 720px; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.tiras-title { margin: 0 0 4px; font-size: 18px; }
+.tiras-help { margin: 0 0 12px; color: var(--text-dim); font-size: 14px; }
+.tiras-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; background: var(--panel); font-family: var(--font-mono); }
+.tiras-bar button { padding: 10px 14px; background: var(--panel-raised); color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.tiras-svg { display: block; width: 100%; height: auto; user-select: none; }
+.tiras-label { fill: var(--text-dim); font-size: 12px; text-anchor: middle; }
+.tiras-rolo { fill: #8d949c; }
+.tira { cursor: pointer; }
+.tira path { fill: none; }
+.tira-borda { stroke: #2aa7e0; stroke-width: 7; }
+.tira-meio { stroke: #17546f; stroke-width: 1.5; }
+.tira.sel .tira-borda { stroke: var(--amber); }
+.cav { cursor: pointer; }
+.cav circle { fill: #2b3138; stroke: #cfd5db; stroke-width: 1; }
+.cav text { fill: var(--text-dim); font-size: 10px; text-anchor: middle; }
+.cav.cheia circle { fill: #2aa7e0; }
+.cav.sel circle { fill: var(--amber); }
+.cav.sel text { fill: var(--amber); font-weight: 700; }
+.tiras-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; font-family: var(--font-mono); font-size: 14px; }
+.tiras-lista li { padding: 6px 8px; text-align: center; background: var(--panel-raised); border: 1px solid var(--border); border-radius: 8px; }
+.cav.cheia text { fill: var(--text); font-weight: 700; }

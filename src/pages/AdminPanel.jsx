@@ -11,6 +11,7 @@ import FieldManager from "../components/FieldManager";
 import IconUploader from "../components/IconUploader";
 import CopyParameters from "../components/CopyParameters";
 import CopySpecific from "../components/CopySpecific";
+import TirasEspalhador from "../components/TirasEspalhador";
 
 const PRODUCT_VARIANTS = getAllProductVariants();
 
@@ -219,6 +220,10 @@ export default function AdminPanel() {
             />
           ))}
         </div>
+      )}
+
+      {machine.id === "espalhar_conveyor1" && (
+        <TirasEspalhador key={`${productKey}-${reloadTick}`} productKey={productKey} editable />
       )}
 
       <FieldManager machineId={machine.id} fields={fields} onChanged={refresh} />

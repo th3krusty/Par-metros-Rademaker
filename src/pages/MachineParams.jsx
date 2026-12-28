@@ -5,6 +5,7 @@ import { fetchParameters } from "../lib/parameters";
 import { fetchMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
 import ParamField from "../components/ParamField";
+import TirasEspalhador from "../components/TirasEspalhador";
 
 export default function MachineParams() {
   const { productKey, sectionId, machineId } = useParams();
@@ -64,6 +65,8 @@ export default function MachineParams() {
 
       {machine.description && <p className="machine-description">{machine.description}</p>}
       {machine.manualRef && <p className="machine-manual-ref">{machine.manualRef}</p>}
+
+      {machine.id === "espalhar_conveyor1" && <TirasEspalhador productKey={productKey} />}
 
       {loading ? (
         <p className="empty-state">Carregando parâmetros…</p>
