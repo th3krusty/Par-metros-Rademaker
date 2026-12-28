@@ -5,6 +5,7 @@ import { useProducts } from "../lib/products";
 import { fetchAllMachineIcons } from "../lib/machineIcons";
 import { fetchAllMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
+import { CAMPO_TIRAS } from "../components/TirasEspalhador";
 import MachineIcon from "../components/MachineIcon";
 
 export default function LineOverview() {
@@ -58,6 +59,7 @@ export default function LineOverview() {
 
   // Equipamentos que têm pelo menos um campo específico (e o campo ainda existe).
   const hasSpecific = (machine) =>
+    (machine.id === CAMPO_TIRAS.machineId && !!specific?.has(CAMPO_TIRAS.id)) ||
     !!allFields?.[machine.id]?.some((f) => specific?.has(`${machine.id}.${f.key}`));
 
   const loadingSpecific = onlySpecific && (specific === null || allFields === null);

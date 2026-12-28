@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { SECTIONS, MACHINES, FIELD_TYPES } from "../data/schema";
 import { useProducts } from "../lib/products";
 import { fetchParameters } from "../lib/parameters";
-import { TirasImpressao } from "../components/TirasEspalhador";
+import { TirasImpressao, CAMPO_TIRAS } from "../components/TirasEspalhador";
 import { fetchAllMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
 
@@ -57,7 +57,8 @@ export default function PrintParams() {
             fields[machineId] = list.filter((f) => specific.has(`${machineId}.${f.key}`));
           }
         }
-        setData({ values, fields, date: new Date() });
+        const showTiras = !specific || specific.has(CAMPO_TIRAS.id);
+        setData({ values, fields, showTiras, date: new Date() });
       })
       .catch(() => {
         if (active) setError(true);
@@ -146,7 +147,7 @@ export default function PrintParams() {
             );
           })}
 
-          <TirasImpressao values={data.values} />
+          {data.showTiras && <TirasImpressao values={data.values} />}
         </div>
       )}
     </div>

@@ -5,6 +5,8 @@ const ENTRADA = 54;
 const SAIDA = 100;
 const MACHINE = "espalhar_conveyor1";
 const CAMPO = "tiras_mapa"; // salvo na tabela `parametros`: { entrada: saida }
+// chave usada para marcar as tiras como parâmetro específico do produto
+export const CAMPO_TIRAS = { machineId: MACHINE, key: CAMPO, id: `${MACHINE}.${CAMPO}` };
 
 const W = 1200;
 const H = 430;
@@ -79,7 +81,7 @@ export function TirasImpressao({ values }) {
   );
 }
 
-export default function TirasEspalhador({ productKey, editable = false }) {
+export default function TirasEspalhador({ productKey, editable = false, isSpecific = false, onToggleSpecific }) {
   const [mapa, setMapa] = useState({});
   const [sel, setSel] = useState(null);
   const [status, setStatus] = useState("carregando");
@@ -162,8 +164,14 @@ export default function TirasEspalhador({ productKey, editable = false }) {
   const cruzadas = tiras.filter(([e, s]) => cruza(mapa, Number(e), s)).map(([e]) => e);
 
   return (
-    <section className="tiras">
+    <section className={`tiras${isSpecific && onToggleSpecific ? " param-field--specific" : ""}`}>
       <h2 className="tiras-title">Posição das tiras</h2>
+      {onToggleSpecific && (
+        <label className="specific-check" title="Aparece para o operador no modo “Parâmetros específicos”">
+          <input type="checkbox" checked={isSpecific} onChange={(e) => onToggleSpecific(e.target.checked)} />
+          Específico deste produto
+        </label>
+      )}
       <p className="tiras-help">
         {tiras.length} tira(s) · entrada {ENTRADA} cavidades · saída {SAIDA} cavidades.{" "}
         {editable

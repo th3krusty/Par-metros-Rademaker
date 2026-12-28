@@ -11,7 +11,7 @@ import FieldManager from "../components/FieldManager";
 import IconUploader from "../components/IconUploader";
 import CopyParameters from "../components/CopyParameters";
 import CopySpecific from "../components/CopySpecific";
-import TirasEspalhador from "../components/TirasEspalhador";
+import TirasEspalhador, { CAMPO_TIRAS } from "../components/TirasEspalhador";
 import NovoProduto from "../components/NovoProduto";
 import GerenciarProdutos from "../components/GerenciarProdutos";
 import { useProducts, BASE_PADRAO } from "../lib/products";
@@ -107,7 +107,7 @@ export default function AdminPanel() {
 
   async function handleBulkSpecific(checked) {
     setSpecificError("");
-    const keys = fields.map((f) => f.key);
+    const keys = [...specificKeys];
     setSpecific((prev) => {
       const next = new Set(prev);
       for (const k of keys) {
@@ -126,6 +126,10 @@ export default function AdminPanel() {
     }
   }
 
+  // parâmetros desta máquina que podem ser específicos (as tiras contam como um)
+  const specificKeys = fields.map((f) => f.key);
+  if (machineId === CAMPO_TIRAS.machineId) specificKeys.push(CAMPO_TIRAS.key);
+
   function handleLogout() {
     logoutAdmin();
     navigate("/");
@@ -138,7 +142,7 @@ export default function AdminPanel() {
     return null;
   }
 
-  const specificCountHere = fields.filter((f) => specific.has(`${machine.id}.${f.key}`)).length;
+  const specificCountHere = specificKeys.filter((k) => specific.has(`${machine.id}.${k}`)).length;
   const productLabel = PRODUCT_VARIANTS.find((p) => p.productKey === productKey)?.label;
 
   return (
@@ -212,10 +216,10 @@ export default function AdminPanel() {
 
       <IconUploader machineId={machine.id} currentIcon={icon} onChanged={refresh} />
 
-      {fields.length > 0 && (
+      {specificKeys.length > 0 && (
         <div className="specific-bar">
           <p className="specific-bar-text">
-            <strong>{specificCountHere}</strong> de {fields.length} parâmetro(s) desta máquina são específicos de{" "}
+            <strong>{specificCountHere}</strong> de {specificKeys.length} parâmetro(s) desta máquina são específicos de{" "}
             <strong>{productLabel}</strong>. Marque “Específico deste produto” nos campos que o operador precisa
             ajustar na troca; os demais ficam só no modo “Todos os parâmetros”.
           </p>
@@ -251,7 +255,11 @@ export default function AdminPanel() {
       )}
 
       {machine.id === "espalhar_conveyor1" && (
-        <TirasEspalhador key={`${productKey}-${reloadTick}`} productKey={productKey} editable />
+        <TirasEspalhador key={`${productKey}-${reloadTick}`} productKey={productKey}
+          editable
+          isSpecific={specific.has(CAMPO_TIRAS.id)}
+          onToggleSpecific={(checked) => handleToggleSpecific(CAMPO_TIRAS, checked)}
+        />
       )}
 
       <FieldManager machineId={machine.id} fields={fields} onChanged={refresh} />

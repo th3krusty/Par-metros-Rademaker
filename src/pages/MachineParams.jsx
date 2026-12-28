@@ -6,7 +6,7 @@ import { fetchParameters } from "../lib/parameters";
 import { fetchMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
 import ParamField from "../components/ParamField";
-import TirasEspalhador from "../components/TirasEspalhador";
+import TirasEspalhador, { CAMPO_TIRAS } from "../components/TirasEspalhador";
 
 export default function MachineParams() {
   const { productKey, sectionId, machineId } = useParams();
@@ -48,6 +48,9 @@ export default function MachineParams() {
     ? fields.filter((f) => specific?.has(`${machineId}.${f.key}`))
     : fields;
 
+  // no modo específicos, as tiras só aparecem se o admin marcou
+  const showTiras = machineId === CAMPO_TIRAS.machineId && (!onlySpecific || !!specific?.has(CAMPO_TIRAS.id));
+
   if (!machine) {
     return <p className="empty-state">Máquina não encontrada.</p>;
   }
@@ -68,11 +71,11 @@ export default function MachineParams() {
       {machine.description && <p className="machine-description">{machine.description}</p>}
       {machine.manualRef && <p className="machine-manual-ref">{machine.manualRef}</p>}
 
-      {machine.id === "espalhar_conveyor1" && <TirasEspalhador productKey={productKey} />}
+      {showTiras && !loading && <TirasEspalhador productKey={productKey} />}
 
       {loading ? (
         <p className="empty-state">Carregando parâmetros…</p>
-      ) : fields.length === 0 ? (
+      ) : showTiras && visibleFields.length === 0 ? null : fields.length === 0 ? (
         <p className="empty-state">
           Nenhum campo cadastrado ainda para essa máquina. Adicione pela área de administrador.
         </p>
