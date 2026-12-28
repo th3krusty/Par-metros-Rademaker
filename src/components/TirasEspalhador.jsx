@@ -10,9 +10,12 @@ const W = 1200;
 const H = 430;
 const Y_OUT = 70; // saída em cima
 const Y_IN = 360; // entrada embaixo
+// o rolo da entrada é mais curto que o da saída, como na máquina
+const LARG_IN = (W - 48) * 0.8;
+const BORDA_IN = (W - LARG_IN) / 2; // centralizado
 const nums = (n) => Array.from({ length: n }, (_, i) => i + 1);
 // cavidade 1 à direita, contando para a esquerda
-const xIn = (n) => W - 24 - ((n - 1) * (W - 48)) / (ENTRADA - 1);
+const xIn = (n) => W - BORDA_IN - ((n - 1) * LARG_IN) / (ENTRADA - 1);
 const xOut = (n) => W - 24 - ((n - 1) * (W - 48)) / (SAIDA - 1);
 // as tiras não se cruzam: a ordem na entrada é a mesma ordem na saída
 const cruza = (mapa, e, s) =>
@@ -30,7 +33,7 @@ export function DesenhoTiras({ mapa, sel = null, onTira, onEntrada, onSaida }) {
       <text x={W - 8} y="14" className="tiras-label">SAÍDA</text>
       <text x={W - 8} y={H - 6} className="tiras-label">ENTRADA</text>
       <rect x="8" y={Y_OUT - 10} width={W - 16} height="20" rx="8" className="tiras-rolo" />
-      <rect x="8" y={Y_IN - 10} width={W - 16} height="20" rx="8" className="tiras-rolo" />
+      <rect x={BORDA_IN - 16} y={Y_IN - 10} width={LARG_IN + 32} height="20" rx="8" className="tiras-rolo" />
 
       {tiras.map(([e, s]) => (
         <g key={e} onClick={onTira && (() => onTira(e))} className={e === sel ? "tira sel" : "tira"}>
@@ -48,8 +51,8 @@ export function DesenhoTiras({ mapa, sel = null, onTira, onEntrada, onSaida }) {
 
       {nums(ENTRADA).map((n) => (
         <g key={n} onClick={onEntrada && (() => onEntrada(n))} className={`cav${mapa[n] ? " cheia" : ""}${sel === n ? " sel" : ""}`}>
-          <rect x={xIn(n) - 10} y={Y_IN - 10} width="21" height="52" fill="transparent" />
-          <circle cx={xIn(n)} cy={Y_IN} r="7" />
+          <rect x={xIn(n) - 8.6} y={Y_IN - 10} width="17.2" height="52" fill="transparent" />
+          <circle cx={xIn(n)} cy={Y_IN} r="5" />
           <text x={xIn(n)} y={n % 2 ? Y_IN + 24 : Y_IN + 38}>{n}</text>
         </g>
       ))}
