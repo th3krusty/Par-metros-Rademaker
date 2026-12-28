@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { SECTIONS, MACHINES, FIELD_TYPES } from "../data/schema";
 import { useProducts } from "../lib/products";
 import { fetchParameters } from "../lib/parameters";
+import FacaRotativa, { FACA_ID, temCamposDoDesenho } from "../components/FacaRotativa";
 import { TirasImpressao, CAMPO_TIRAS } from "../components/TirasEspalhador";
 import { fetchAllMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
@@ -143,6 +144,9 @@ export default function PrintParams() {
                     </table>
                   ))}
                 </div>
+                {machines.some((m) => m.id === FACA_ID) && temCamposDoDesenho(data.fields[FACA_ID]) && (
+                  <FacaRotativa values={data.values} />
+                )}
               </section>
             );
           })}

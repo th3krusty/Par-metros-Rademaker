@@ -935,3 +935,18 @@ body::after {
 .novo-produto { margin: 8px 0 16px; border-top: 0; padding-top: 0; }
 .produto-acoes { display: flex; gap: 8px; margin-left: auto; }
 .produto-acoes button { padding: 8px 12px; background: var(--panel-raised); color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+
+/* Faca rotativa (Linha 2) */
+.faca { margin: 24px 0; max-width: 1100px; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.faca svg { display: block; width: 100%; height: auto; }
+.faca figcaption { margin-top: 8px; text-align: center; font-family: var(--font-mono); }
+.faca-eixo { fill: #e4e7ea; stroke: #6b7279; stroke-width: 2; }
+.faca-eixo-frente { stroke-width: 1.5; }
+.faca-disco { fill: #c3c0bb; stroke: #5f5c58; stroke-width: 2; }
+.faca-borda { fill: #8d8a85; stroke: #5f5c58; stroke-width: 1; }
+.faca-cota path { fill: none; stroke: var(--text-dim); stroke-width: 2; }
+.faca-cota text { fill: var(--text); font-size: 24px; font-weight: 700; text-anchor: middle; }
+.print-sheet .faca { break-inside: avoid; color: #000; background: #fff; border-color: #000; margin: 8px 0; padding: 6px; }
+.print-sheet .faca svg { max-height: 40mm; }
+.print-sheet .faca-cota path { stroke: #000; }
+.print-sheet .faca-cota text { fill: #000; }

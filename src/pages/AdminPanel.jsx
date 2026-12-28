@@ -12,6 +12,7 @@ import IconUploader from "../components/IconUploader";
 import CopyParameters from "../components/CopyParameters";
 import CopySpecific from "../components/CopySpecific";
 import TirasEspalhador, { CAMPO_TIRAS } from "../components/TirasEspalhador";
+import FacaRotativa, { FACA_ID, temCamposDoDesenho } from "../components/FacaRotativa";
 import NovoProduto from "../components/NovoProduto";
 import GerenciarProdutos from "../components/GerenciarProdutos";
 import { useProducts, BASE_PADRAO } from "../lib/products";
@@ -253,6 +254,8 @@ export default function AdminPanel() {
           ))}
         </div>
       )}
+
+      {machine.id === FACA_ID && temCamposDoDesenho(fields) && <FacaRotativa values={values} />}
 
       {machine.id === "espalhar_conveyor1" && (
         <TirasEspalhador key={`${productKey}-${reloadTick}`} productKey={productKey}

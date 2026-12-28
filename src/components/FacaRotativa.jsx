@@ -1,0 +1,68 @@
+export const FACA_ID = "faca_rotativa";
+const CAMPOS = ["qtd_discos", "distancia_discos"];
+const MAX_DISCOS = 60; // limite só do desenho
+
+const W = 1200;
+const H = 320;
+const EIXO_Y = 190;
+const RAIO = 100;
+
+// só mostra o desenho se os campos dos discos estiverem visíveis na tela
+export const temCamposDoDesenho = (fields = []) => fields.some((f) => CAMPOS.includes(f.key));
+
+const ler = (values, key) => {
+  const v = values[`${FACA_ID}.${key}`];
+  return Array.isArray(v) ? v[0] : v;
+};
+
+// Faca rotativa vista de frente (paisagem), com a quantidade de discos
+// e a distância cadastradas para o produto.
+export default function FacaRotativa({ values }) {
+  const qtd = Math.max(0, Math.min(MAX_DISCOS, Math.floor(Number(ler(values, "qtd_discos")) || 0)));
+  const distancia = ler(values, "distancia_discos");
+  const mm = distancia === undefined || distancia === null || distancia === "" ? null : `${distancia} mm`;
+
+  const passo = qtd > 1 ? Math.min(180, 860 / (qtd - 1)) : 0;
+  const inicio = W / 2 - (passo * (qtd - 1)) / 2;
+  const xs = Array.from({ length: qtd }, (_, i) => inicio + i * passo);
+  const rx = qtd > 1 ? Math.min(24, passo * 0.28) : 24;
+  const cotaEmCadaVao = passo >= 80;
+  const cotaY = EIXO_Y - RAIO - 18;
+
+  const cota = (x1, x2, texto, key) => (
+    <g key={key} className="faca-cota">
+      <path d={`M${x1} ${cotaY - 7}v14M${x2} ${cotaY - 7}v14M${x1} ${cotaY}H${x2}`} />
+      <text x={(x1 + x2) / 2} y={cotaY - 12}>{texto}</text>
+    </g>
+  );
+
+  return (
+    <figure className="faca">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Faca rotativa com ${qtd} discos`}>
+        <rect x="30" y={EIXO_Y - 15} width={W - 60} height="30" rx="4" className="faca-eixo" />
+        <rect x="14" y={EIXO_Y - 21} width="24" height="42" rx="5" className="faca-eixo" />
+        <rect x={W - 38} y={EIXO_Y - 21} width="24" height="42" rx="5" className="faca-eixo" />
+
+        {xs.map((x) => (
+          <g key={x}>
+            <ellipse cx={x + Math.min(6, rx / 2)} cy={EIXO_Y} rx={rx} ry={RAIO} className="faca-borda" />
+            <ellipse cx={x} cy={EIXO_Y} rx={rx} ry={RAIO} className="faca-disco" />
+            <ellipse cx={x} cy={EIXO_Y} rx={rx * 0.42} ry="27" className="faca-borda" />
+            {/* trecho do eixo que sai à frente do disco */}
+            <rect x={x} y={EIXO_Y - 15} width={rx + 8} height="30" className="faca-eixo faca-eixo-frente" />
+          </g>
+        ))}
+
+        {qtd > 0 && cota(30, xs[0], "retalho", "retalho-esq")}
+        {qtd > 0 && cota(xs[qtd - 1], W - 30, "retalho", "retalho-dir")}
+        {mm && cotaEmCadaVao && xs.slice(1).map((x, i) => cota(xs[i], x, mm, i))}
+        {mm && !cotaEmCadaVao && qtd > 1 && cota(xs[0], xs[qtd - 1], `${mm} entre cada disco`, "todos")}
+      </svg>
+      <figcaption>
+        {qtd ? `${qtd} ${qtd === 1 ? "disco" : "discos"}` : "Quantidade de discos não cadastrada"}
+        {" · "}
+        {mm ? `${mm} entre os discos` : "distância não cadastrada"}
+      </figcaption>
+    </figure>
+  );
+}

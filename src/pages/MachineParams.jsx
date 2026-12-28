@@ -6,6 +6,7 @@ import { fetchParameters } from "../lib/parameters";
 import { fetchMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
 import ParamField from "../components/ParamField";
+import FacaRotativa, { FACA_ID, temCamposDoDesenho } from "../components/FacaRotativa";
 import TirasEspalhador, { CAMPO_TIRAS } from "../components/TirasEspalhador";
 
 export default function MachineParams() {
@@ -72,6 +73,8 @@ export default function MachineParams() {
       {machine.manualRef && <p className="machine-manual-ref">{machine.manualRef}</p>}
 
       {showTiras && !loading && <TirasEspalhador productKey={productKey} />}
+
+      {!loading && machineId === FACA_ID && temCamposDoDesenho(visibleFields) && <FacaRotativa values={values} />}
 
       {loading ? (
         <p className="empty-state">Carregando parâmetros…</p>

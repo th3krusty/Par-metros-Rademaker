@@ -78,6 +78,7 @@ export const MACHINES = {
   linha2: [
     { id: "reducao_rapida1_l2", label: "Redução rápida 1" },
     { id: "rolos_medicao1", label: "Rolos de medição 1" },
+    { id: "faca_rotativa", label: "Faca rotativa" },
     { id: "retorno_massa1", label: "Retorno de massa 1" },
   ],
   linha3: [
