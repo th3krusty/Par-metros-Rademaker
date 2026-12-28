@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import Especificacoes from "../components/Especificacoes";
 import { useProducts } from "../lib/products";
 import { fetchSpecificFields } from "../lib/specificFields";
 
@@ -31,6 +32,8 @@ export default function ModeSelect() {
         ← Trocar produto
       </button>
       <h1 className="select-title">{product?.label ?? productKey}</h1>
+      <Especificacoes key={productKey} productKey={productKey} />
+
       <p className="select-subtitle">O que você quer ver?</p>
 
       <div className="product-grid mode-grid">

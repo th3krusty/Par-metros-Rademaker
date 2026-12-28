@@ -4,6 +4,7 @@ import { SECTIONS, MACHINES, FIELD_TYPES } from "../data/schema";
 import { useProducts } from "../lib/products";
 import { fetchParameters } from "../lib/parameters";
 import FacaRotativa, { FACA_ID, temCamposDoDesenho } from "../components/FacaRotativa";
+import { EspecificacoesQuadro } from "../components/Especificacoes";
 import { TirasImpressao, CAMPO_TIRAS } from "../components/TirasEspalhador";
 import { fetchAllMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
@@ -152,6 +153,8 @@ export default function PrintParams() {
           })}
 
           {data.showTiras && <TirasImpressao values={data.values} />}
+
+          <EspecificacoesQuadro dados={data.values["especificacoes.dados"]} />
         </div>
       )}
     </div>

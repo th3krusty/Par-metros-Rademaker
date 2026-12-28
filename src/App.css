@@ -949,3 +949,15 @@ body::after {
 .print-sheet .faca svg { max-height: 40mm; }
 .print-sheet .faca-cota path { stroke: #000; }
 .print-sheet .faca-cota text { fill: #000; }
+
+/* Especificações do produto */
+.espec { width: 100%; max-width: 720px; margin: 16px 0; padding: 16px; text-align: left; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.espec h2 { margin: 0 0 8px; font-size: 18px; }
+.espec h3 { margin: 8px 0 4px; font-size: 15px; text-transform: uppercase; }
+.espec p { margin: 2px 0; }
+.espec-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 24px; margin-bottom: 8px; }
+.espec .espec-nota { margin-top: 8px; font-size: 14px; }
+.print-sheet .espec { max-width: none; margin: 8px 0; padding: 6px 8px; color: #000; background: #fff; border-color: #000; break-inside: avoid; }
+.print-sheet .espec h2 { font-size: 14px; margin: 0; }
+.print-sheet .espec h3 { font-size: 12px; margin: 4px 0 2px; }
+.print-sheet .espec p { font-size: 12px; }

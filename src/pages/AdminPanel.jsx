@@ -13,6 +13,7 @@ import CopyParameters from "../components/CopyParameters";
 import CopySpecific from "../components/CopySpecific";
 import TirasEspalhador, { CAMPO_TIRAS } from "../components/TirasEspalhador";
 import FacaRotativa, { FACA_ID, temCamposDoDesenho } from "../components/FacaRotativa";
+import Especificacoes from "../components/Especificacoes";
 import NovoProduto from "../components/NovoProduto";
 import GerenciarProdutos from "../components/GerenciarProdutos";
 import { useProducts, BASE_PADRAO } from "../lib/products";
@@ -189,6 +190,8 @@ export default function AdminPanel() {
           </select>
         </label>
       </div>
+
+      <Especificacoes key={`espec-${productKey}`} productKey={productKey} editable />
 
       <NovoProduto
         products={products}

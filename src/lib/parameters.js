@@ -41,9 +41,9 @@ export async function copyParameters(fromProductKey, toProductKey, { overwrite =
     console.error("Erro ao ler parâmetros de origem:", error);
     throw error;
   }
-  if (!origem?.length) return 0;
-
-  let paraCopiar = origem;
+  // as especificações (tamanho, peso) são de cada produto: não são copiadas
+  let paraCopiar = (origem ?? []).filter((r) => r.machine_id !== "especificacoes");
+  if (!paraCopiar.length) return 0;
 
   if (!overwrite) {
     // Descobre o que o destino já tem, pra não sobrescrever ajustes
@@ -54,7 +54,7 @@ export async function copyParameters(fromProductKey, toProductKey, { overwrite =
       .eq("product_key", toProductKey);
 
     const jaExiste = new Set((destino ?? []).map((r) => `${r.machine_id}.${r.field_key}`));
-    paraCopiar = origem.filter((r) => !jaExiste.has(`${r.machine_id}.${r.field_key}`));
+    paraCopiar = paraCopiar.filter((r) => !jaExiste.has(`${r.machine_id}.${r.field_key}`));
   }
 
   if (!paraCopiar.length) return 0;
