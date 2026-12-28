@@ -607,6 +607,7 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 0.82rem;
   color: var(--text-dim);
 }
+.copy-params-field input,
 .copy-params-field select {
   padding: 9px 11px;
   border-radius: 6px;
@@ -930,3 +931,7 @@ body::after {
   .print-tiras .tira line { stroke: #000; }
   .print-tiras .cav.cheia circle { fill: #000; }
 }
+
+.novo-produto { margin: 8px 0 16px; border-top: 0; padding-top: 0; }
+.produto-acoes { display: flex; gap: 8px; margin-left: auto; }
+.produto-acoes button { padding: 8px 12px; background: var(--panel-raised); color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }

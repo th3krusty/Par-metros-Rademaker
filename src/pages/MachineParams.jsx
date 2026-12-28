@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { MACHINES, getAllProductVariants } from "../data/schema";
+import { MACHINES } from "../data/schema";
+import { useProducts } from "../lib/products";
 import { fetchParameters } from "../lib/parameters";
 import { fetchMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
@@ -18,7 +19,8 @@ export default function MachineParams() {
   const [fields, setFields] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const product = getAllProductVariants().find((p) => p.productKey === productKey);
+  const { variants } = useProducts();
+  const product = variants.find((p) => p.productKey === productKey);
   const machine = (MACHINES[sectionId] ?? []).find((m) => m.id === machineId);
 
   useEffect(() => {

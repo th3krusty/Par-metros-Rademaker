@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getAllProductVariants } from "../data/schema";
+import { useProducts } from "../lib/products";
 import { fetchSpecificFields } from "../lib/specificFields";
 
 // Tela que aparece depois de escolher o produto/variante: o operador decide
@@ -10,7 +10,8 @@ export default function ModeSelect() {
   const navigate = useNavigate();
   const [specificCount, setSpecificCount] = useState(null);
 
-  const product = getAllProductVariants().find((p) => p.productKey === productKey);
+  const { variants } = useProducts();
+  const product = variants.find((p) => p.productKey === productKey);
 
   useEffect(() => {
     let active = true;

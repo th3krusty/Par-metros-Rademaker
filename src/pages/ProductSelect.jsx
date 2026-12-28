@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PRODUCTS } from "../data/schema";
+import { useProducts } from "../lib/products";
 
 export default function ProductSelect() {
-  const [expanded, setExpanded] = useState(null);
+  const [expandedId, setExpanded] = useState(null);
+  const { products } = useProducts();
+  const expanded = products.find((p) => p.id === expandedId);
   const navigate = useNavigate();
 
   function handleSelect(product) {
     if (product.variants) {
-      setExpanded(product);
+      setExpanded(product.id);
     } else {
       navigate(`/produto/${product.id}`);
     }
@@ -42,7 +44,7 @@ export default function ProductSelect() {
       <h1 className="select-title">Painel de Parâmetros RADEMAKER</h1>
       <p className="select-subtitle">Selecione o produto</p>
       <div className="product-grid">
-        {PRODUCTS.map((p) => (
+        {products.map((p) => (
           <button key={p.id} className="product-button" onClick={() => handleSelect(p)}>
             {p.label}
           </button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { SECTIONS, MACHINES, getAllProductVariants } from "../data/schema";
+import { SECTIONS, MACHINES } from "../data/schema";
+import { useProducts } from "../lib/products";
 import { fetchAllMachineIcons } from "../lib/machineIcons";
 import { fetchAllMachineFields } from "../lib/machineFields";
 import { fetchSpecificFields, parseModo } from "../lib/specificFields";
@@ -30,7 +31,8 @@ export default function LineOverview() {
     setSearchParams({ modo: newModo, linha: sectionId }, { replace: true });
   }
 
-  const product = getAllProductVariants().find((p) => p.productKey === productKey);
+  const { variants } = useProducts();
+  const product = variants.find((p) => p.productKey === productKey);
 
   useEffect(() => {
     fetchAllMachineIcons().then(setIcons);

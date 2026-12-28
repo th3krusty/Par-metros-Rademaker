@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { SECTIONS, MACHINES, getAllProductVariants } from "../data/schema";
+import { SECTIONS, MACHINES } from "../data/schema";
 import { fetchParameters, saveParameter } from "../lib/parameters";
 import { fetchMachineFields } from "../lib/machineFields";
 import { fetchMachineIcon } from "../lib/machineIcons";
@@ -12,12 +12,14 @@ import IconUploader from "../components/IconUploader";
 import CopyParameters from "../components/CopyParameters";
 import CopySpecific from "../components/CopySpecific";
 import TirasEspalhador from "../components/TirasEspalhador";
-
-const PRODUCT_VARIANTS = getAllProductVariants();
+import NovoProduto from "../components/NovoProduto";
+import GerenciarProdutos from "../components/GerenciarProdutos";
+import { useProducts, BASE_PADRAO } from "../lib/products";
 
 export default function AdminPanel() {
   const navigate = useNavigate();
-  const [productKey, setProductKey] = useState(PRODUCT_VARIANTS[0].productKey);
+  const { products, variants: PRODUCT_VARIANTS, rows: productRows, reload: reloadProducts } = useProducts();
+  const [productKey, setProductKey] = useState(BASE_PADRAO);
   const [sectionId, setSectionId] = useState(SECTIONS[0].id);
   const [machineId, setMachineId] = useState(MACHINES[SECTIONS[0].id][0].id);
   const [values, setValues] = useState({});
@@ -48,6 +50,13 @@ export default function AdminPanel() {
     fetchMachineFields(machineId).then(setFields);
     fetchMachineIcon(machineId).then(setIcon);
   }, [machineId, reloadTick]);
+
+  // se o produto selecionado foi excluído, volta para o base
+  useEffect(() => {
+    if (!PRODUCT_VARIANTS.some((p) => p.productKey === productKey)) {
+      setProductKey(BASE_PADRAO);
+    }
+  }, [PRODUCT_VARIANTS, productKey]);
 
   function refresh() {
     setReloadTick((t) => t + 1);
@@ -175,6 +184,25 @@ export default function AdminPanel() {
           </select>
         </label>
       </div>
+
+      <NovoProduto
+        products={products}
+        variants={PRODUCT_VARIANTS}
+        onCreated={async (key) => {
+          await reloadProducts();
+          setProductKey(key);
+          refresh();
+        }}
+      />
+
+      <GerenciarProdutos
+        products={products}
+        rows={productRows}
+        onChanged={async () => {
+          await reloadProducts();
+          refresh();
+        }}
+      />
 
       <button className="print-button" onClick={() => navigate(`/produto/${productKey}/imprimir`)}>
         Imprimir parâmetros deste produto

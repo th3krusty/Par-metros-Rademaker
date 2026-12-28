@@ -39,9 +39,9 @@ export const PRODUCTS = [
 
 // Retorna a lista plana de "produto final" (com variante resolvida),
 // usada como chave de armazenamento dos parâmetros.
-export function getAllProductVariants() {
+export function flattenProducts(products) {
   const out = [];
-  for (const p of PRODUCTS) {
+  for (const p of products) {
     if (p.variants) {
       for (const v of p.variants) {
         out.push({ productKey: v.id, label: `${p.label} ${v.label}` });

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { SECTIONS, MACHINES, FIELD_TYPES, getAllProductVariants } from "../data/schema";
+import { SECTIONS, MACHINES, FIELD_TYPES } from "../data/schema";
+import { useProducts } from "../lib/products";
 import { fetchParameters } from "../lib/parameters";
 import { TirasImpressao } from "../components/TirasEspalhador";
 import { fetchAllMachineFields } from "../lib/machineFields";
@@ -35,7 +36,8 @@ export default function PrintParams() {
   const [error, setError] = useState(false);
   const sheetRef = useRef(null);
 
-  const product = getAllProductVariants().find((p) => p.productKey === productKey);
+  const { variants } = useProducts();
+  const product = variants.find((p) => p.productKey === productKey);
 
   useEffect(() => {
     let active = true;
