@@ -6,15 +6,16 @@ const SAIDA = 100;
 const MACHINE = "espalhar_conveyor1";
 const CAMPO = "tiras_mapa"; // salvo na tabela `parametros`: { entrada: saida }
 
-const W = 600;
-const H = 1220;
-const X_IN = 90;
-const X_OUT = 510;
+const W = 1200;
+const H = 430;
+const Y_IN = 70;
+const Y_OUT = 360;
 const nums = (n) => Array.from({ length: n }, (_, i) => i + 1);
-const yIn = (n) => 30 + ((n - 1) * (H - 60)) / (ENTRADA - 1);
-const yOut = (n) => 30 + ((n - 1) * (H - 60)) / (SAIDA - 1);
+// cavidade 1 à direita, contando para a esquerda
+const xIn = (n) => W - 24 - ((n - 1) * (W - 48)) / (ENTRADA - 1);
+const xOut = (n) => W - 24 - ((n - 1) * (W - 48)) / (SAIDA - 1);
 const caminho = (e, s) =>
-  `M${X_IN},${yIn(e)} C${W / 2},${yIn(e)} ${W / 2},${yOut(s)} ${X_OUT},${yOut(s)}`;
+  `M${xIn(e)},${Y_IN} C${xIn(e)},${H / 2} ${xOut(s)},${H / 2} ${xOut(s)},${Y_OUT}`;
 
 export default function TirasEspalhador({ productKey, editable = false }) {
   const [mapa, setMapa] = useState({});
@@ -101,8 +102,53 @@ export default function TirasEspalhador({ productKey, editable = false }) {
         {tiras.length} tira(s) · entrada {ENTRADA} cavidades · saída {SAIDA} cavidades.{" "}
         {editable
           ? "Toque numa cavidade vazia da entrada para criar a tira, depois toque na cavidade de saída."
-          : "Todas as tiras estão listadas abaixo (entrada → saída)."}
+          : "Todas as tiras estão listadas abaixo do desenho (entrada → saída)."}
       </p>
+
+      {editable && <div className="tiras-bar">
+        <span>
+          {sel && mapa[sel]
+            ? `Entrada ${sel} → Saída ${mapa[sel]}`
+            : "Nenhuma tira selecionada"}
+        </span>
+        {sel && mapa[sel] && (
+          <>
+            <button type="button" onClick={() => mover(1)}>◀ Esquerda</button>
+            <button type="button" onClick={() => mover(-1)}>Direita ▶</button>
+            <button type="button" onClick={remover}>Remover tira</button>
+          </>
+        )}
+        <small>{aviso}</small>
+      </div>}
+
+      <svg className="tiras-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Posição das tiras">
+        <text x={W - 8} y="18" className="tiras-label">ENTRADA</text>
+        <text x={W - 8} y={H - 6} className="tiras-label">SAÍDA</text>
+        <rect x="8" y={Y_IN - 14} width={W - 16} height="20" rx="8" className="tiras-rolo" />
+        <rect x="8" y={Y_OUT - 6} width={W - 16} height="20" rx="8" className="tiras-rolo" />
+
+        {tiras.map(([e, s]) => (
+          <g key={e} onClick={editable ? () => setSel(e) : undefined} className={e === sel ? "tira sel" : "tira"}>
+            <path d={caminho(e, s)} />
+          </g>
+        ))}
+
+        {nums(ENTRADA).map((n) => (
+          <g key={n} onClick={() => clicarEntrada(n)} className={`cav${mapa[n] ? " cheia" : ""}${sel === n ? " sel" : ""}`}>
+            <rect x={xIn(n) - 10} y="24" width="21" height={Y_IN - 16} fill="transparent" />
+            <text x={xIn(n)} y={n % 2 ? 50 : 36}>{n}</text>
+            <circle cx={xIn(n)} cy={Y_IN - 4} r="7" />
+          </g>
+        ))}
+
+        {nums(SAIDA).map((n) => (
+          <g key={n} onClick={() => clicarSaida(n)} className={`cav${dono(n) ? " cheia" : ""}${sel && mapa[sel] === n ? " sel" : ""}`}>
+            <rect x={xOut(n) - 5.7} y={Y_OUT - 8} width="11.4" height="52" fill="transparent" />
+            <circle cx={xOut(n)} cy={Y_OUT + 4} r="4.8" />
+            <text x={xOut(n)} y={n % 2 ? Y_OUT + 28 : Y_OUT + 42}>{n}</text>
+          </g>
+        ))}
+      </svg>
 
       {!editable && (
         <ol className="tiras-lista">
@@ -116,52 +162,6 @@ export default function TirasEspalhador({ productKey, editable = false }) {
             ))}
         </ol>
       )}
-
-      {editable && <div className="tiras-bar">
-        <span>
-          {sel && mapa[sel]
-            ? `Entrada ${sel} → Saída ${mapa[sel]}`
-            : "Nenhuma tira selecionada"}
-        </span>
-        {sel && mapa[sel] && (
-          <>
-            <button type="button" onClick={() => mover(-1)}>▲ Subir</button>
-            <button type="button" onClick={() => mover(1)}>▼ Descer</button>
-            <button type="button" onClick={remover}>Remover tira</button>
-          </>
-        )}
-        <small>{aviso}</small>
-      </div>}
-
-      <svg className="tiras-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Posição das tiras">
-        <text x={X_IN} y="12" className="tiras-label">ENTRADA</text>
-        <text x={X_OUT} y="12" className="tiras-label">SAÍDA</text>
-        <rect x={X_IN - 24} y="18" width="30" height={H - 36} rx="8" className="tiras-rolo" />
-        <rect x={X_OUT - 6} y="18" width="30" height={H - 36} rx="8" className="tiras-rolo" />
-
-        {tiras.map(([e, s]) => (
-          <g key={e} onClick={editable ? () => setSel(e) : undefined} className={e === sel ? "tira sel" : "tira"}>
-            <path d={caminho(e, s)} className="tira-borda" />
-            <path d={caminho(e, s)} className="tira-meio" />
-          </g>
-        ))}
-
-        {nums(ENTRADA).map((n) => (
-          <g key={n} onClick={() => clicarEntrada(n)} className={`cav${mapa[n] ? " cheia" : ""}${sel === n ? " sel" : ""}`}>
-            <rect x="30" y={yIn(n) - 10} width={X_IN - 24} height="21" fill="transparent" />
-            <text x="48" y={yIn(n) + 4}>{n}</text>
-            <circle cx={X_IN - 9} cy={yIn(n)} r="6" />
-          </g>
-        ))}
-
-        {nums(SAIDA).map((n) => (
-          <g key={n} onClick={() => clicarSaida(n)} className={`cav${dono(n) ? " cheia" : ""}${sel && mapa[sel] === n ? " sel" : ""}`}>
-            <rect x={X_OUT} y={yOut(n) - 6} width="66" height="12" fill="transparent" />
-            <circle cx={X_OUT + 9} cy={yOut(n)} r="4.5" />
-            <text x={X_OUT + 42} y={yOut(n) + 3.5}>{n}</text>
-          </g>
-        ))}
-      </svg>
     </section>
   );
 }
