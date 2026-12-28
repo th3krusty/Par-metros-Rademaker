@@ -26,13 +26,24 @@ export default function FacaRotativa({ values }) {
   const inicio = W / 2 - (passo * (qtd - 1)) / 2;
   const xs = Array.from({ length: qtd }, (_, i) => inicio + i * passo);
   const rx = qtd > 1 ? Math.min(24, passo * 0.28) : 24;
-  const cotaEmCadaVao = passo >= 80;
+  // com os discos juntos, a medida vai em duas linhas (número e "mm")
+  const duasLinhas = qtd > 1 && passo < 80;
+  const fonte = duasLinhas ? Math.min(24, (passo * 0.9) / Math.max(1.75, 0.62 * String(distancia).length)) : 24;
   const cotaY = EIXO_Y - RAIO - 18;
 
-  const cota = (x1, x2, texto, key) => (
+  const cota = (x1, x2, linhas, key, tamanho = 24) => (
     <g key={key} className="faca-cota">
       <path d={`M${x1} ${cotaY - 7}v14M${x2} ${cotaY - 7}v14M${x1} ${cotaY}H${x2}`} />
-      <text x={(x1 + x2) / 2} y={cotaY - 12}>{texto}</text>
+      {linhas.map((texto, i) => (
+        <text
+          key={i}
+          x={(x1 + x2) / 2}
+          y={cotaY - 12 - (linhas.length - 1 - i) * tamanho}
+          style={{ fontSize: tamanho }}
+        >
+          {texto}
+        </text>
+      ))}
     </g>
   );
 
@@ -56,10 +67,12 @@ export default function FacaRotativa({ values }) {
           </g>
         ))}
 
-        {qtd > 0 && cota(30, xs[0], "retalho", "retalho-esq")}
-        {qtd > 0 && cota(xs[qtd - 1], W - 30, "retalho", "retalho-dir")}
-        {mm && cotaEmCadaVao && xs.slice(1).map((x, i) => cota(xs[i], x, mm, i))}
-        {mm && !cotaEmCadaVao && qtd > 1 && cota(xs[0], xs[qtd - 1], `${mm} entre cada disco`, "todos")}
+        {qtd > 0 && cota(30, xs[0], ["retalho"], "retalho-esq")}
+        {qtd > 0 && cota(xs[qtd - 1], W - 30, ["retalho"], "retalho-dir")}
+        {mm &&
+          xs.slice(1).map((x, i) =>
+            cota(xs[i], x, duasLinhas ? [distancia, "mm"] : [mm], i, fonte)
+          )}
       </svg>
       <figcaption>
         {qtd ? `${qtd} ${qtd === 1 ? "disco" : "discos"}` : "Quantidade de discos não cadastrada"}
