@@ -941,7 +941,6 @@ body::after {
 .faca svg { display: block; width: 100%; height: auto; }
 .faca figcaption { margin-top: 8px; text-align: center; font-family: var(--font-mono); }
 .faca-eixo { fill: #e4e7ea; stroke: #6b7279; stroke-width: 2; }
-.faca-eixo-frente { stroke-width: 1.5; }
 .faca-disco { fill: #c3c0bb; stroke: #5f5c58; stroke-width: 2; }
 .faca-borda { fill: #8d8a85; stroke: #5f5c58; stroke-width: 1; }
 .faca-cota path { fill: none; stroke: var(--text-dim); stroke-width: 2; }
