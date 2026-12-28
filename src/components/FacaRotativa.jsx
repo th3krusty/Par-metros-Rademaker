@@ -47,9 +47,12 @@ export default function FacaRotativa({ values }) {
           <g key={x}>
             <ellipse cx={x + Math.min(6, rx / 2)} cy={EIXO_Y} rx={rx} ry={RAIO} className="faca-borda" />
             <ellipse cx={x} cy={EIXO_Y} rx={rx} ry={RAIO} className="faca-disco" />
-            <ellipse cx={x} cy={EIXO_Y} rx={rx * 0.42} ry="27" className="faca-borda" />
-            {/* trecho do eixo que sai à frente do disco */}
-            <rect x={x} y={EIXO_Y - 15} width={rx + 8} height="30" className="faca-eixo faca-eixo-frente" />
+            {/* cubo do disco e o eixo saindo dele */}
+            <ellipse cx={x} cy={EIXO_Y} rx={rx * 0.45} ry="23" className="faca-borda" />
+            <path
+              d={`M${x + rx + 8} ${EIXO_Y - 15}H${x}A${rx * 0.3} 15 0 0 0 ${x} ${EIXO_Y + 15}H${x + rx + 8}`}
+              className="faca-eixo"
+            />
           </g>
         ))}
 
