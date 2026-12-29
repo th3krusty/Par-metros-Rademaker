@@ -10,10 +10,10 @@ export const CAMPO_TIRAS = { machineId: MACHINE, key: CAMPO, id: `${MACHINE}.${C
 
 const W = 1200;
 const H = 430;
-const Y_OUT = 70; // saída em cima
-const Y_IN = 360; // entrada embaixo
+const Y_OUT = 360; // saída embaixo
+const Y_IN = 70; // entrada em cima
 // o rolo da entrada é mais curto que o da saída, como na máquina
-const LARG_IN = (W - 48) * 0.8;
+const LARG_IN = (W - 48) * 0.65;
 const BORDA_IN = (W - LARG_IN) / 2; // centralizado
 const nums = (n) => Array.from({ length: n }, (_, i) => i + 1);
 // cavidade 1 à direita, contando para a esquerda
@@ -32,8 +32,8 @@ export function DesenhoTiras({ mapa, sel = null, onTira, onEntrada, onSaida }) {
 
   return (
     <svg className="tiras-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Posição das tiras">
-      <text x={W - 8} y="14" className="tiras-label">SAÍDA</text>
-      <text x={W - 8} y={H - 6} className="tiras-label">ENTRADA</text>
+      <text x={W - 8} y="14" className="tiras-label">ENTRADA</text>
+      <text x={W - 8} y={H - 6} className="tiras-label">SAÍDA</text>
       <rect x="8" y={Y_OUT - 10} width={W - 16} height="20" rx="8" className="tiras-rolo" />
       <rect x={BORDA_IN - 16} y={Y_IN - 10} width={LARG_IN + 32} height="20" rx="8" className="tiras-rolo" />
 
@@ -45,17 +45,17 @@ export function DesenhoTiras({ mapa, sel = null, onTira, onEntrada, onSaida }) {
 
       {nums(SAIDA).map((n) => (
         <g key={n} onClick={onSaida && (() => onSaida(n))} className={`cav${usadas.has(n) ? " cheia" : ""}${sel && mapa[sel] === n ? " sel" : ""}`}>
-          <rect x={xOut(n) - 5.7} y={Y_OUT - 46} width="11.4" height="56" fill="transparent" />
-          <text x={xOut(n)} y={n % 2 ? Y_OUT - 16 : Y_OUT - 32}>{n}</text>
+          <rect x={xOut(n) - 5.7} y={Y_OUT - 10} width="11.4" height="56" fill="transparent" />
+          <text x={xOut(n)} y={n % 2 ? Y_OUT + 24 : Y_OUT + 38}>{n}</text>
           <circle cx={xOut(n)} cy={Y_OUT} r="4.8" />
         </g>
       ))}
 
       {nums(ENTRADA).map((n) => (
         <g key={n} onClick={onEntrada && (() => onEntrada(n))} className={`cav${mapa[n] ? " cheia" : ""}${sel === n ? " sel" : ""}`}>
-          <rect x={xIn(n) - 8.6} y={Y_IN - 10} width="17.2" height="52" fill="transparent" />
+          <rect x={xIn(n) - 7} y={Y_IN - 42} width="14" height="52" fill="transparent" />
           <circle cx={xIn(n)} cy={Y_IN} r="5" />
-          <text x={xIn(n)} y={n % 2 ? Y_IN + 24 : Y_IN + 38}>{n}</text>
+          <text x={xIn(n)} y={n % 2 ? Y_IN - 16 : Y_IN - 32}>{n}</text>
         </g>
       ))}
     </svg>

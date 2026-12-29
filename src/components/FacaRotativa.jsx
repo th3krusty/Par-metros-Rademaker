@@ -19,6 +19,9 @@ const ler = (values, key) => {
 // e a distância cadastradas para o produto.
 export default function FacaRotativa({ values }) {
   const qtd = Math.max(0, Math.min(MAX_DISCOS, Math.floor(Number(ler(values, "qtd_discos")) || 0)));
+  // as tiras saem entre um disco e outro; as pontas são retalho
+  const tiras = Math.max(0, qtd - 1);
+  const textoTiras = `${tiras} ${tiras === 1 ? "tira" : "tiras"}`;
   const distancia = ler(values, "distancia_discos");
   const mm = distancia === undefined || distancia === null || distancia === "" ? null : `${distancia} mm`;
 
@@ -49,7 +52,7 @@ export default function FacaRotativa({ values }) {
 
   return (
     <figure className="faca">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Faca rotativa com ${qtd} discos`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Faca rotativa com ${qtd} discos e ${textoTiras}`}>
         <rect x="30" y={EIXO_Y - 15} width={W - 60} height="30" rx="4" className="faca-eixo" />
         <rect x="14" y={EIXO_Y - 21} width="24" height="42" rx="5" className="faca-eixo" />
         <rect x={W - 38} y={EIXO_Y - 21} width="24" height="42" rx="5" className="faca-eixo" />
@@ -76,6 +79,7 @@ export default function FacaRotativa({ values }) {
       </svg>
       <figcaption>
         {qtd ? `${qtd} ${qtd === 1 ? "disco" : "discos"}` : "Quantidade de discos não cadastrada"}
+        {tiras > 0 && ` · ${textoTiras}`}
         {" · "}
         {mm ? `${mm} entre os discos` : "distância não cadastrada"}
       </figcaption>
