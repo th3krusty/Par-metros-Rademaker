@@ -16,9 +16,9 @@ const Y_IN = 70; // entrada em cima
 const LARG_IN = (W - 48) * 0.65;
 const BORDA_IN = (W - LARG_IN) / 2; // centralizado
 const nums = (n) => Array.from({ length: n }, (_, i) => i + 1);
-// cavidade 1 à direita, contando para a esquerda
-const xIn = (n) => W - BORDA_IN - ((n - 1) * LARG_IN) / (ENTRADA - 1);
-const xOut = (n) => W - 24 - ((n - 1) * (W - 48)) / (SAIDA - 1);
+// cavidade 1 à esquerda, contando para a direita
+const xIn = (n) => BORDA_IN + ((n - 1) * LARG_IN) / (ENTRADA - 1);
+const xOut = (n) => 24 + ((n - 1) * (W - 48)) / (SAIDA - 1);
 // as tiras não se cruzam: a ordem na entrada é a mesma ordem na saída
 const cruza = (mapa, e, s) =>
   Object.entries(mapa).some(([o, t]) => Number(o) !== e && Number(o) < e !== t < s);
@@ -187,8 +187,8 @@ export default function TirasEspalhador({ productKey, editable = false, isSpecif
         </span>
         {sel && mapa[sel] && (
           <>
-            <button type="button" onClick={() => mover(1)}>◀ Esquerda</button>
-            <button type="button" onClick={() => mover(-1)}>Direita ▶</button>
+            <button type="button" onClick={() => mover(-1)}>◀ Esquerda</button>
+            <button type="button" onClick={() => mover(1)}>Direita ▶</button>
             <button type="button" onClick={remover}>Remover tira</button>
           </>
         )}
